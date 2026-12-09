@@ -116,11 +116,11 @@
       "updated_at": "2026-05-16T09:37:47Z"
     },
     "docs/en/functions/20-backup_restore.mdx": {
-      "sha256": "b55d8d0f4e09a1b5ad44a46ebfca206472a8722d3aa61ac2f8dfca64f68b11f3",
-      "size": 7514,
+      "sha256": "300a3e2e112ae664055046f30e7d0ddda4d5fb5a098f58984d53a663d7c009d0",
+      "size": 7513,
       "description": "End-to-end backup and restore workflow for MGR clusters, requiring an external S3 bucket and AWS-style secret. Covers configuring automatic backups by patching `mysqlschedules` with `expiryDays`, `full.cron`, `incr.cron`, and `storage.s3` fields; creating ad-hoc backups with a `mysql.middleware.alauda.io/v1 MySQLBackup` CR (`type: full` or `increment`); restoring with a `MySQLRestore` CR that references the source backup and target instance; and deleting backups (which also removes the underlying S3 data).",
       "generation_method": "ai_agent_reading",
-      "updated_at": "2026-11-26T18:14:21Z"
+      "updated_at": "2026-12-09T09:40:52Z"
     },
     "docs/en/functions/30-stop.mdx": {
       "sha256": "5100765c54239afc81c555303a4bb6f0c3522497824ca0b52ee8831799e82759",
