@@ -1,0 +1,54 @@
+---
+weight: 16
+i18n:
+  title:
+    en: Lifecycle Policy
+    zh: 生命周期策略
+title: Lifecycle Policy
+---
+
+# Lifecycle Policy
+
+## Version Lifecycle Timeline
+
+Below is the lifecycle schedule for released versions of **Alauda Data Services Relational Database E1**:
+
+| Version | Release Date | End of Support |
+| :---: | :---: | :---: |
+| v4.5.x | 2026-12-15 | Supported until 1 month after the next minor version is released |
+| v4.4.x | 2026-06-11 | Supported until 1 month after the next minor version is released |
+| v4.3.x | 2026-04-29 | Supported until 1 month after the next minor version is released |
+
+## Compatibility Matrix (v4.5.x)
+
+| Item | Supported Value |
+| --- | --- |
+| Operator Release | `v4.5.0` (channel: `alpha`) |
+| Supported ACP Versions | `v4.4`, `v4.5` |
+| MySQL® Server & Router | `8.4.8` |
+| MySQL Exporter | `0.14.1` |
+| Architectures | `amd64`, `arm64` |
+
+## Release Policy
+
+Alauda Data Services Relational Database E1 follows a **rolling support model**:
+
+- The lifecycles of different major versions are independent of each other, and multiple major versions may be in maintenance simultaneously.
+- Each minor version remains supported **until 1 month after the next minor version is officially released**. Patches that apply to each supported minor version are released as needed.
+
+## Maintenance Policy
+
+Alauda provides maintenance support for Alauda Data Services Relational Database E1 based on its rolling support model.
+
+During the support period of each version, Alauda provides the following services:
+
+- **Security Updates**: Regular patches and updates in line with Alauda's security standards.
+- **Bug Fixes**: Timely fixes for critical and major issues, aligned with upstream MySQL community fixes.
+- **Upgrade Assistance**: Guidance and support for smooth upgrades between Alauda Data Services Relational Database E1 versions.
+- **Regular Maintenance**: Periodic updates to ensure the operator remains stable and compatible with the Kubernetes ecosystem.
+
+---
+
+MySQL® is a registered trademark of Oracle Corporation and/or its affiliates. Other names may be trademarks of their respective owners.
+
+Alauda is an independent vendor. This product is not affiliated with, endorsed by, or sponsored by Oracle Corporation. All trademarks are the property of their respective owners and are used here for identification purposes only.
