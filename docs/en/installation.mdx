@@ -9,8 +9,8 @@ title: Install
 
 ## Installing Alauda Container Platform Data Services Essentials
 
-::: tip Required for v4.4.x
-Alauda Container Platform Data Services Essentials (also referred to as **Application Services Core**) is a foundational platform component required by Alauda Data Services Relational Database E1. For the v4.4.x releases, install or upgrade it to **v4.4.0 or higher** before installing the MySQL operator. It also provides the Alauda Data Services web console. See [Upgrade](./upgrade) for the full Extension dependency list.
+::: tip Required for v4.5.x
+Alauda Container Platform Data Services Essentials (also referred to as **Application Services Core**) is a foundational platform component required by Alauda Data Services Relational Database E1. For the v4.5.x releases, install or upgrade it to **v4.4.0 or higher** before installing the MySQL operator. It also provides the Alauda Data Services web console. See [Upgrade](./upgrade) for the full Extension dependency list.
 :::
 
 ### Prerequisites
@@ -30,8 +30,8 @@ Alauda Container Platform Data Services Essentials (also referred to as **Applic
 
 ## Installing Alauda Container Platform Data Services RDS Framework
 
-::: tip Required for v4.4.x
-Alauda Container Platform Data Services RDS Framework (the `rds-operator` multi-database base operator) is the base operator framework that Alauda Data Services Relational Database E1 extends, and is required. For the v4.4.x releases, install or upgrade it to **v4.3.0 or higher** before installing the MySQL operator. See [Upgrade](./upgrade) for the full Extension dependency list.
+::: tip Required for v4.5.x
+Alauda Container Platform Data Services RDS Framework (the `rds-operator` multi-database base operator) is the base operator framework that Alauda Data Services Relational Database E1 extends, and is required. For the v4.5.x releases, install or upgrade it to **v4.3.0 or higher** before installing the MySQL operator. See [Upgrade](./upgrade) for the full Extension dependency list.
 :::
 
 ### Prerequisites
@@ -61,12 +61,18 @@ Alauda Container Platform Data Services RDS Framework (the `rds-operator` multi-
   </Tab>
 </Tabs>
 
-## Installing Alauda Database for MySQL
+## Installing Alauda Data Services Relational Database E1
 
 ### Prerequisites
 
 1. Download the Operator installation package that matches the platform.
-2. Use the platform's application publishing capability to publish the Operator to any cluster where Alauda Database for MySQL capabilities are desired.
+2. Use the platform's application publishing capability to publish the Operator to any cluster where Alauda Data Services Relational Database E1 capabilities are desired.
+
+::: warning Processor requirement
+The 4.4 and 4.5 lines require cluster nodes on `amd64` with a processor supporting the **x86-64-v3** microarchitecture level (Intel Haswell, AMD Excavator, or later). On older processors the operator and the MySQL server, router, and client containers abort at start with `Fatal glibc error: CPU does not support x86-64-v3`.
+
+This requirement comes from the AlmaLinux 10 Minimal base image these components are built on and applies to the 4.4 and 4.5 lines. The monitoring exporter is not affected. On `amd64` hardware that does not meet this requirement, use the 4.3 line.
+:::
 
 ### Procedure
 

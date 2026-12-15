@@ -7,7 +7,7 @@ i18n:
 title: Introduction
 ---
 
-Alauda Database for MySQL is a high availability database solution based on MySQL Group Replication technology and runs on Kubernetes. It provides automated deployment and management capabilities for MySQL Group Replication clusters.
+Alauda Data Services Relational Database E1 is a high availability database solution based on MySQL Group Replication technology and runs on Kubernetes. It provides automated deployment and management capabilities for MySQL Group Replication clusters.
 
 ## Key Features
 
@@ -31,4 +31,10 @@ Alauda Database for MySQL is a high availability database solution based on MySQ
 - Transaction Size Limitations: Ensure that the transaction size is within the group_replication_transaction_size_limit range (default approximately 143 MB) and can be completed within the group_replication_member_expel_timeout period (default 5s).
 - Heterogeneous Architecture Limitations: Due to limitations of the MySQL Clone plugin, heterogeneous scenarios are currently not supported.
 - Rolling Update Limitations: MySQL Pods will prioritize restarting secondary members first, with the primary member restarted last. This process may cause brief connection interruptions, requiring application-level retry mechanisms.
+
+---
+
+MySQL® is a registered trademark of Oracle Corporation and/or its affiliates. Other names may be trademarks of their respective owners.
+
+Alauda is an independent vendor. This product is not affiliated with, endorsed by, or sponsored by Oracle Corporation. All trademarks are the property of their respective owners and are used here for identification purposes only.
 

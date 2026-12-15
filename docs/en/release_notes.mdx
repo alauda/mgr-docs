@@ -6,29 +6,63 @@ i18n:
     zh: 发版说明
 title: Release Notes
 ---
-## v4.0.1
 
-### Fixed Issues
+## v4.5.0
 
-{/* release-notes-for-bugs?template=mw-mgr-v4.0.1-fixed&project=Middleware */}
+**Release Date:** 2026-12-15
 
-## v4.0.0
+This is a minor GA release for **Alauda Data Services Relational Database E1** (MySQL Group Replication), supporting **Alauda Container Platform v4.4 and v4.5** on `amd64` and `arm64` architectures (channel: `alpha`).
+
+### Product Identity and Compliance
+
+- **Product Naming and Trademark Notice**: Adopted the canonical display name **Alauda Data Services Relational Database E1** across the operator bundle, documentation, and console, with a neutral capability icon and verbatim MySQL® trademark notice.
+- **License Hygiene**: Removed the AGPL-3.0 `percona-grafana-dashboards` asset from shipped artifacts.
 
 ### New and Optimized Features
 
-#### Component-Platform Decoupling
+#### Restore Reliability
 
-Alauda Database Services for MySQL-MGR's lifecycle has been decoupled from platform's, which means when customer needs a certain feature or a bug fix, MySQL-MGR team can release immediately instead of waiting for the platform release together.
+- **Stored Functions and Triggers on Restore**: Temporarily enables `log_bin_trust_function_creators` during logical restore operations so dumps containing stored functions or triggers complete without failing with MySQL Error 1418.
+- **Foreign-Key-Safe Pre-Restore Table Cleanup**: Disables `foreign_key_checks` during pre-restore table drop steps so tables referenced by foreign-key constraints are cleaned up without failing with MySQL Error 3730.
+- **Hardened Logical Dump Loading**: Hardens `LoadDump` timeouts and default throttling settings to prevent connection interruptions (MySQL Error 2013) on large logical restores, and passes stringified `maxBytesPerTransaction` and `maxRate` options compatible with MySQL Shell 8.4.8.
 
-#### Real-Time Logs on Component Details Page
+#### Backup Metadata Safety and S3 Recovery
 
-The logs on MySQL-MGR details page have been replaced with real-time logs that update instantly, facilitating troubleshooting and issue analysis.
+- **Protection for Unmanaged Succeeded Backups**: Guarded backup metadata cleanup (`tidyUseless`) so unmanaged `Succeeded` `MySQLBackup` resources—such as backups preserved after deleting and recreating a cluster—are no longer deleted automatically along with their S3 data.
+- **Point-in-Time Recovery from S3 `MySQLMeta` Snapshots**: Documented the recovery procedure for restoring a cluster to a point in time using the `MySQLMeta` snapshot uploaded to S3 when the cluster's live `MySQLMeta` no longer holds the prior backup chain. See [Recover Point-in-Time Restore from MySQLMeta in S3](./how_to/140-recover-pitr-from-mysqlmeta-s3).
+
+### Component Versions
+
+| Component | Version |
+| --- | --- |
+| Operator | `v4.5.0` |
+| MySQL® Server | `8.4.8` |
+| MySQL® Router | `8.4.8` |
+| MySQL Exporter (`mysqld-exporter`) | `0.14.1` |
+| Supported ACP Versions | `v4.4`, `v4.5` |
+| Architectures | `amd64`, `arm64` |
+
+### Security Updates
+
+- All seven shipped images were rebuilt with **Go 1.27.5**, **AlmaLinux 10 Minimal**, and **Alpine 3.23.3** base updates.
+- At release, all seven shipped images scan to **0 CRITICAL and 0 HIGH** vulnerabilities.
 
 ### Fixed Issues
 
-{/* release-notes-for-bugs?template=mw-mgr-v4.0-fixed&project=Middleware */}
+{/* release-notes-for-bugs?template=mw-mgr-v4.5.0-fixed&project=Middleware */}
 
 ### Known Issues
 
-{/* release-notes-for-bugs?template=mw-mgr-v4.0-known&project=Middleware */}
+#### CPU Requirement (`amd64`)
 
+The 4.4 and 4.5 lines require `amd64` cluster nodes with a processor supporting the **x86-64-v3** microarchitecture level (Intel Haswell, AMD Excavator, or later). On older `amd64` processors, the operator and the MySQL server, router, and client containers abort at start with `Fatal glibc error: CPU does not support x86-64-v3`.
+
+This requirement comes from the AlmaLinux 10 Minimal base image these components are built on. The monitoring exporter is not affected. On `amd64` hardware that does not meet this requirement, use the 4.3 line.
+
+{/* release-notes-for-bugs?template=mw-mgr-v4.5-known&project=Middleware */}
+
+---
+
+MySQL® is a registered trademark of Oracle Corporation and/or its affiliates. Other names may be trademarks of their respective owners.
+
+Alauda is an independent vendor. This product is not affiliated with, endorsed by, or sponsored by Oracle Corporation. All trademarks are the property of their respective owners and are used here for identification purposes only.

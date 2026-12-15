@@ -1,0 +1,98 @@
+---
+weight: 140
+i18n:
+  title:
+    en: Recover Point-in-Time Restore from MySQLMeta in S3
+    zh: 从 S3 中的 MySQLMeta 快照恢复时间点还原能力
+title: Recover Point-in-Time Restore from MySQLMeta in S3
+kind:
+  - Solution
+products:
+  - Alauda Application Services
+productsVersion:
+  - 4.x
+---
+
+# Recover Point-in-Time Restore from MySQLMeta in S3
+
+This runbook explains how to restore a MySQL Group Replication cluster to a point in time when the cluster's own `MySQLMeta` resource no longer describes the backups—for example, after the `Mysql` cluster resource was deleted and recreated.
+
+## Background
+
+- Each cluster owns a `MySQLMeta` resource named `<cluster>-meta` (with an owner reference to the cluster). Its status holds the backup chain (`status.backupInfos`), the restorable windows (`status.validTimeRange`), and backups that are no longer part of the chain (`status.uselessInfos`).
+- `MySQLBackup` resources are separate objects. Deleting and recreating the cluster garbage-collects the old `MySQLMeta` and creates a new, blank one, while the existing `MySQLBackup` resources and their S3 data survive.
+- When the blank `MySQLMeta` first observes an existing, already `Succeeded` backup, it records it in `status.uselessInfos` without a deletion mark because it cannot rebuild the prior chain. Only entries explicitly marked `useless` by the controller (broken incremental chain or retention expiry) are deleted automatically; unmanaged `Succeeded` backups are tracked only and must be cleaned up manually when no longer needed.
+- The blank `MySQLMeta` cannot be used for point-in-time restore of the older data. To restore to a point in time from those backups, use the copy of the `MySQLMeta` snapshot that the backup agent uploaded to S3.
+
+## What Is Stored in S3
+
+After a backup succeeds and becomes the latest backup in the chain (`status.tidyBackup`), the backup agent uploads a snapshot of the cluster's `MySQLMeta` next to the backup data (unless `spec.storeMeta: false`):
+
+```text
+s3://<bucket>/<backup.status.path>-meta.yaml
+```
+
+`MySQLBackup.status.storeMeta: true` confirms the upload. Owner references and managed fields are stripped from the snapshot. Because the snapshot reflects the backup chain at the time of that backup, restore points after the latest snapshot are not covered by it.
+
+## Procedure
+
+Run these commands in the namespace that holds the backups (`NS`). The S3 secret referenced by the backups (`spec.storage.s3.secret.name`) must exist in this namespace.
+
+1. **Pick the newest snapshot.** Find the latest `Succeeded` backup with `status.storeMeta: true`:
+
+   ```bash
+   kubectl -n "$NS" get mysqlbackup \
+     -o custom-columns=NAME:.metadata.name,STATE:.status.state,STOREMETA:.status.storeMeta,FINISH:.status.finishTime,PATH:.status.path \
+     --sort-by=.status.finishTime
+   ```
+
+2. **Download `<path>-meta.yaml`** from the bucket using an S3 client with the endpoint, bucket, and credentials of that backup's storage settings:
+
+   ```bash
+   aws --endpoint-url "$ENDPOINT" s3 cp "s3://$BUCKET/$PATH-meta.yaml" meta.yaml
+   ```
+
+3. **Turn it into a standalone recovery meta.** Edit `meta.yaml`:
+   - Set `apiVersion: mysql.middleware.alauda.io/v1` and `kind: MySQLMeta` (add them if missing).
+   - Set `metadata.name` to a distinct name, such as `<cluster>-recovery-meta`. Do **not** reuse `<cluster>-meta`, which belongs to the live cluster.
+   - Set `metadata.namespace` to `NS`.
+   - Confirm there is **no** `metadata.ownerReferences`. The meta controller only manages `MySQLMeta` resources owned by a cluster, so a resource without owner references is left untouched and none of the backups it lists are deleted.
+   - Remove `metadata.uid`, `metadata.resourceVersion`, `metadata.creationTimestamp`, `metadata.generation`, and `metadata.managedFields`.
+
+4. **Create the object, then write its status.** Because `status` is a subresource, `kubectl create` ignores it:
+
+   ```bash
+   kubectl -n "$NS" create -f meta.yaml
+   # Copy status from the file into the live object (kubectl >= 1.24)
+   kubectl -n "$NS" get mysqlmeta <cluster>-recovery-meta -o json \
+     | jq --slurpfile f <(yq -o=json '.' meta.yaml) '.status = $f[0].status' \
+     | kubectl -n "$NS" replace --subresource=status -f -
+   kubectl -n "$NS" get mysqlmeta <cluster>-recovery-meta -o jsonpath='{.status.validTimeRange}'
+   ```
+
+5. **Create the restore resource.** Choose a `timePoint` inside one of the `status.validTimeRange` windows and create:
+
+   ```yaml
+   apiVersion: mysql.middleware.alauda.io/v1
+   kind: MySQLRestore
+   metadata:
+     name: <cluster>-pitr
+     namespace: <NS>
+   spec:
+     cluster:
+       name: <target-cluster>
+     source:
+       type: meta
+       name: <cluster>-recovery-meta
+       # namespace: <NS>   # only if the meta lives in another namespace
+     timePoint: "2026-11-30T08:00:00Z"
+   ```
+
+   To restore one specific backup instead of a point in time, set `spec.backup.name` to a backup listed in the meta's `status.backupInfos` instead of `spec.timePoint`.
+
+6. **Clean up.** After the restore succeeds, delete the recovery meta. It has no owner reference, so it is not removed automatically. Deleting the `MySQLMeta` does not delete backups or S3 data.
+
+## Notes
+
+- A `timePoint` outside every `validTimeRange` window fails validation with `"The specified timePoint is not in the valid range."`
+- Unmanaged `Succeeded` backups tracked in the live cluster's `status.uselessInfos` are not removed automatically by retention. Delete the `MySQLBackup` resource when it is no longer needed; deleting it also removes its S3 data.
