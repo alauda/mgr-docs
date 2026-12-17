@@ -106,3 +106,38 @@ For detailed connection examples of client libraries, please refer to [How to Ac
         ```
   </Tab>
 </Tabs>
+
+### LoadBalancer (MetalLB)
+
+`LoadBalancer` access (such as with MetalLB on bare-metal clusters) is configured through the `Mysql` CR via CLI rather than the Web Console. For full setup instructions, including configuring `spec.mgr.router.svcRW`/`svcRO` and optionally disabling default NodePort allocation via `spec.mgr.patches.servicePatches`, refer to [Expose an MGR Cluster Through MetalLB](../how_to/125-expose-mgr-via-metallb).
+
+<Tabs>
+  <Tab label="CLI">
+    ::: tip Confirm the deployed access mode
+    Ensure the router Service type is configured as **LoadBalancer** and a load balancer provider (such as MetalLB with an available `IPAddressPool`) is installed in the cluster.
+
+    ```bash
+    kubectl -n ${namespace} get mysql ${name} -o jsonpath='{.spec.mgr.router.svcRW.type}'
+    ```
+
+    :::
+
+    1. Obtain the external IP assigned to the read-write (or read-only) Router Service:
+
+        ```bash
+        kubectl get svc -n ${namespace} ${name}-read-write -o jsonpath='{.status.loadBalancer.ingress[0].ip}'
+        ```
+
+    2. Connect using the MySQL Client:
+
+        ```bash
+        mysql -h${external_ip} -P3306 -u${username} -p${password}
+        ```
+
+    3. View member roles:
+
+        ```bash
+        select * from performance_schema.replication_group_members;
+        ```
+  </Tab>
+</Tabs>
